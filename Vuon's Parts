@@ -1,0 +1,19 @@
+from adafruit_circuitplayground import cp
+
+score = 0
+
+def update_score(correct, reaction_time):
+    global score
+
+    if correct:
+        score += 1
+        cp.pixels.fill((0, 255, 0))
+
+        print("Reaction Time:", reaction_time, "seconds")
+        print("Current Score:", score)
+
+    else:
+        cp.pixels.fill((255, 0, 0))
+
+        print("Game Over")
+        print("Final Score:", score)
