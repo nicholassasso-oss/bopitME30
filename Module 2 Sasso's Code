@@ -1,0 +1,108 @@
+import time
+from adafruit_circuitplayground import cp
+
+
+# Shake sensitivity:
+# Lower number = easier to trigger
+SHAKE_THRESHOLD = 20
+
+
+# Calibrate the light sensor when the program begins.
+# Keep the light sensor uncovered during startup.
+print("Keep the light sensor uncovered...")
+time.sleep(2)
+
+light_total = 0
+
+for reading in range(20):
+    light_total = light_total + cp.light
+    time.sleep(0.05)
+
+normal_light = light_total / 20
+
+# Cover It is detected when the light falls below
+# 35% of the normal uncovered light level.
+COVER_THRESHOLD = normal_light * 0.35
+
+print("Normal light level:", normal_light)
+print("Cover threshold:", COVER_THRESHOLD)
+print("Module 2 is ready.")
+
+
+def detect_player_action():
+    """Check the CPX inputs and return the detected action."""
+
+    # Button A represents Bop It
+    if cp.button_a:
+        return "Bop It"
+
+    # Button B represents Press It
+    elif cp.button_b:
+        return "Press It"
+
+    # Accelerometer represents Shake It
+    elif cp.shake(shake_threshold=SHAKE_THRESHOLD):
+        return "Shake It"
+
+    # Light sensor represents Cover It
+    elif cp.light < COVER_THRESHOLD:
+        return "Cover It"
+
+    # No action has been detected
+    else:
+        return None
+
+
+def wait_for_release(action):
+    """Prevent one action from being counted multiple times."""
+
+    if action == "Bop It":
+        while cp.button_a:
+            time.sleep(0.01)
+
+    elif action == "Press It":
+        while cp.button_b:
+            time.sleep(0.01)
+
+    elif action == "Cover It":
+        while cp.light < COVER_THRESHOLD:
+            time.sleep(0.01)
+
+
+def check_player_action(current_command, time_limit=3.0):
+    """
+    Wait for the player to respond.
+
+    Returns:
+        correct        - True or False
+        player_action  - Action detected or 'No Response'
+        reaction_time  - Response time in seconds
+    """
+
+    starting_time = time.monotonic()
+
+    while time.monotonic() - starting_time < time_limit:
+
+        player_action = detect_player_action()
+
+        if player_action is not None:
+            reaction_time = time.monotonic() - starting_time
+            correct = player_action == current_command
+
+            print("Command:", current_command)
+            print("Player action:", player_action)
+            print("Correct:", correct)
+            print("Reaction time:", reaction_time)
+
+            wait_for_release(player_action)
+
+            return correct, player_action, reaction_time
+
+        time.sleep(0.01)
+
+    # Nothing was detected before the time limit
+    print("Command:", current_command)
+    print("Player action: No Response")
+    print("Correct: False")
+
+    return False, "No Response", time_limit
