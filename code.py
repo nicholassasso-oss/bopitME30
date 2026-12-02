@@ -25,12 +25,12 @@ def update_score(correct, reaction_time):
 
 ##Nick's Contribution
 # Shake sensitivity:
-# Lower number = easier to trigger
+# Lower number = easier to trigger, if it was set to low, it would go off by just holding it.
 SHAKE_THRESHOLD = 20
 
 cp.pixels.fill((0, 0, 0))
 # Calibrate the light sensor when the program begins.
-# Keep the light sensor uncovered during startup.
+# Keep the light sensor uncovered during startup and in a fairly lit room, if its too dark then the sensor cant calibrate correctly at the start. 
 print("Keep the light sensor uncovered...")
 time.sleep(2)
 
@@ -42,8 +42,7 @@ for reading in range(20):
 
 normal_light = light_total / 20
 
-# Cover It is detected when the light falls below
-# 35% of the normal uncovered light level.
+# Cover It is detected when the light falls below 35% of the normal uncovered light level, this requires a simple hand going over the sensor rather than having to mash your entire hand into the sensor to make it dark.
 COVER_THRESHOLD = normal_light * 0.35
 
 print("Normal light level:", normal_light)
